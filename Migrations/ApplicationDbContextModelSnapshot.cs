@@ -121,6 +121,27 @@ namespace onlyfriends.Migrations
                     b.ToTable("Events");
                 });
 
+            modelBuilder.Entity("OnlyFriends.Models.Friendship", b =>
+                {
+                    b.Property<int>("RequesterId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AddresseeId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("RequesterId", "AddresseeId");
+
+                    b.HasIndex("AddresseeId");
+
+                    b.ToTable("Friendships");
+                });
+
             modelBuilder.Entity("OnlyFriends.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -210,6 +231,25 @@ namespace onlyfriends.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("OnlyFriends.Models.Friendship", b =>
+                {
+                    b.HasOne("OnlyFriends.Models.User", "Addressee")
+                        .WithMany()
+                        .HasForeignKey("AddresseeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OnlyFriends.Models.User", "Requester")
+                        .WithMany()
+                        .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Addressee");
+
+                    b.Navigation("Requester");
                 });
 
             modelBuilder.Entity("OnlyFriends.Models.User", b =>
