@@ -152,6 +152,9 @@ namespace onlyfriends.Migrations
                     b.Property<string>("ProfilePictureUrl")
                         .HasColumnType("text");
 
+                    b.Property<int?>("UserId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasColumnType("text");
@@ -160,6 +163,8 @@ namespace onlyfriends.Migrations
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("UserId");
 
                     b.HasIndex("Username")
                         .IsUnique();
@@ -207,6 +212,13 @@ namespace onlyfriends.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("OnlyFriends.Models.User", b =>
+                {
+                    b.HasOne("OnlyFriends.Models.User", null)
+                        .WithMany("Friends")
+                        .HasForeignKey("UserId");
+                });
+
             modelBuilder.Entity("OnlyFriends.Models.UserEvent", b =>
                 {
                     b.HasOne("OnlyFriends.Models.Event", "Event")
@@ -239,6 +251,8 @@ namespace onlyfriends.Migrations
             modelBuilder.Entity("OnlyFriends.Models.User", b =>
                 {
                     b.Navigation("CreatedEvents");
+
+                    b.Navigation("Friends");
 
                     b.Navigation("UserEvents");
                 });
