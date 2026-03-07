@@ -22,6 +22,21 @@ namespace onlyfriends.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("CategoryEvent", b =>
+                {
+                    b.Property<int>("CategoriesId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EventsId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("CategoriesId", "EventsId");
+
+                    b.HasIndex("EventsId");
+
+                    b.ToTable("CategoryEvent");
+                });
+
             modelBuilder.Entity("Notifications.Models.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -32,6 +47,9 @@ namespace onlyfriends.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("EventId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("EventName")
                         .IsRequired()
@@ -84,9 +102,6 @@ namespace onlyfriends.Migrations
                     b.Property<int>("Capacity")
                         .HasColumnType("integer");
 
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("integer");
-
                     b.Property<DateTime?>("EndAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -119,6 +134,9 @@ namespace onlyfriends.Migrations
                     b.Property<string>("PosterUrl")
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("RegistrationDeadline")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("StartAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -130,8 +148,6 @@ namespace onlyfriends.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("CategoryId");
 
                     b.HasIndex("OwnerId");
 
@@ -231,21 +247,28 @@ namespace onlyfriends.Migrations
                     b.ToTable("UserEvents");
                 });
 
-            modelBuilder.Entity("OnlyFriends.Models.Event", b =>
+            modelBuilder.Entity("CategoryEvent", b =>
                 {
-                    b.HasOne("OnlyFriends.Models.Category", "Category")
-                        .WithMany("Events")
-                        .HasForeignKey("CategoryId")
+                    b.HasOne("OnlyFriends.Models.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoriesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("OnlyFriends.Models.Event", null)
+                        .WithMany()
+                        .HasForeignKey("EventsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("OnlyFriends.Models.Event", b =>
+                {
                     b.HasOne("OnlyFriends.Models.User", "Owner")
                         .WithMany("CreatedEvents")
                         .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Category");
 
                     b.Navigation("Owner");
                 });
@@ -293,11 +316,6 @@ namespace onlyfriends.Migrations
                     b.Navigation("Event");
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("OnlyFriends.Models.Category", b =>
-                {
-                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("OnlyFriends.Models.Event", b =>
